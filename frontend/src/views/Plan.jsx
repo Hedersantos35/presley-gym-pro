@@ -26,7 +26,7 @@ import { coachAvailable } from '../lib/coach.js'
 import { queueOf, queueView, loopIds } from '../lib/queue.ts'
 import { dayPick, setDayPick } from '../lib/day-pick.ts'
 import { deriveSessionName } from '../lib/session-merge.js'
-import { programmeChip } from '../lib/programmes.js'
+import { programmeChip, startProgramme } from '../lib/programmes.js'
 import { markUndone, undoMarks } from '../lib/sync-merge.ts'
 import {
   scheduleModeOf, queueRecovery, rotationIds, saveRotation, startNewPass, startPass, stopPass,
@@ -198,7 +198,11 @@ export default function Plan() {
     <input ref={fileRef} type="file" accept="application/json,.json" onChange={pickFile} hidden />
     <Segmented className="plan-views" tour="plan-views" value={view} onChange={setView}
       options={[{ value: 'schedule', label: t('Schedule') }, { value: 'routines', label: t('Routines') }]} />
-    {progChip && <button type="button" className="prog-strip" onClick={() => nav('/plan/programmes')}>
+    {/* Presley Gym Pro: trocar entre a Rotina 1 e a Rotina 2 com um toque. */}
+    {S.programmes?.['presley-r1'] && S.programmes?.['presley-r2'] && <Segmented className="plan-views" value={S.programme?.id === 'presley-r2' ? 'presley-r2' : 'presley-r1'}
+      onChange={v => { if (v !== (S.programme?.id || 'presley-r1')) update(s => { startProgramme(s, v) }) }}
+      options={[{ value: 'presley-r1', label: 'Rotina 1' }, { value: 'presley-r2', label: 'Rotina 2' }]} />}
+    {progChip && !String(S.programme?.id || '').startsWith('presley-') && <button type="button" className="prog-strip" onClick={() => nav('/plan/programmes')}>
       <Icon name="calendar" /><span className="grow">{S.programmes?.[S.programme?.id]?.name || t('Programme')}</span><span className="tag acc">{progChip}</span>
     </button>}
     {view === 'routines'
