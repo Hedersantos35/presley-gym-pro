@@ -52,18 +52,115 @@ const PLAN = [
   ]],
 ]
 
-const slot = ([id, sets, min, max, rest]) => {
+// Rotina 2: corpo inteiro todo dia, na pegada do protocolo de 3 treinos (aquecimento, abdômen,
+// perna, costas, peito, ombro/braço, cardio, 3 séries e descanso curto), esticado para 5 dias:
+// cada músculo 2 vezes ou mais na semana, posterior de coxa e glúteo que faltavam, ombro completo.
+// Linhas com tempo: ['T', id, séries, segundos, descanso].
+const PLAN2 = [
+  [1, 'R2 Seg · Corpo inteiro A', 'figureStrength', [
+    ['T', '0798', 1, 300, 0],     // Aquecimento: bicicleta 5 min
+    ['1452', 3, 15, 15, 45],      // Abdominal crunch na máquina
+    ['3281', 3, 10, 12, 75],      // Agachamento no smith
+    ['0586', 3, 10, 12, 50],      // Mesa flexora
+    ['2330', 3, 10, 12, 60],      // Puxada frontal aberta
+    ['0289', 3, 10, 12, 60],      // Supino reto com halteres
+    ['0334', 3, 12, 15, 50],      // Elevação lateral
+    ['0031', 3, 10, 12, 50],      // Rosca direta com barra
+    ['T', '3666', 1, 900, 0],     // Cardio: esteira inclinada 15 min
+  ]],
+  [2, 'R2 Ter · Corpo inteiro B', 'figureStrength', [
+    ['T', '2259', 1, 300, 0],     // Aquecimento: esteira 5 min
+    ['T', '0463', 3, 30, 45],     // Prancha abdominal 30 s
+    ['0739', 3, 10, 12, 75],      // Leg press
+    ['0432', 3, 10, 12, 75],      // Stiff com halteres
+    ['0861', 3, 10, 12, 60],      // Remada baixa com triângulo
+    ['1299', 3, 10, 12, 60],      // Supino inclinado na máquina
+    ['0200', 3, 12, 12, 50],      // Tríceps corda no pulley
+    ['1391', 3, 15, 15, 50],      // Panturrilha no leg press
+    ['T', '2141', 1, 900, 0],     // Cardio: elíptico 15 min
+  ]],
+  [3, 'R2 Qua · Corpo inteiro C', 'figureStrength', [
+    ['T', '0798', 1, 300, 0],     // Aquecimento: bicicleta 5 min
+    ['1163', 3, 15, 20, 45],      // Abdominal deitado com elevação de pernas
+    ['2290', 3, 10, 12, 60],      // Agachamento unilateral (búlgaro) com halteres
+    ['0599', 3, 12, 12, 50],      // Cadeira flexora
+    ['7583', 3, 10, 12, 60],      // Puxada frontal fechada (neutra)
+    ['1030', 3, 12, 12, 50],      // Crucifixo na máquina
+    ['1454', 3, 10, 12, 60],      // Desenvolvimento na máquina
+    ['0351', 3, 12, 12, 50],      // Tríceps testa com halter
+    ['T', '2138', 1, 900, 0],     // Cardio: bicicleta 15 min
+  ]],
+  [4, 'R2 Qui · Corpo inteiro D', 'figureStrength', [
+    ['T', '2259', 1, 300, 0],     // Aquecimento: esteira 5 min
+    ['1452', 3, 15, 15, 45],      // Abdominal crunch na máquina
+    ['0585', 3, 12, 15, 50],      // Cadeira extensora
+    ['1060', 3, 10, 12, 75],      // Elevação pélvica
+    ['1350', 3, 10, 12, 60],      // Remada articulada
+    ['0025', 3, 8, 10, 90],       // Supino reto com barra
+    ['0334', 3, 12, 15, 50],      // Elevação lateral
+    ['0313', 3, 12, 12, 50],      // Rosca martelo
+    ['T', '3666', 1, 900, 0],     // Cardio: esteira inclinada 15 min
+  ]],
+  [5, 'R2 Sex · Corpo inteiro E', 'figureStrength', [
+    ['T', '0798', 1, 300, 0],     // Aquecimento: bicicleta 5 min
+    ['T', '0463', 3, 40, 45],     // Prancha abdominal 40 s
+    ['0739', 3, 10, 12, 75],      // Leg press
+    ['0586', 3, 10, 12, 50],      // Mesa flexora
+    ['2330', 3, 10, 12, 60],      // Puxada frontal aberta
+    ['0314', 3, 10, 12, 60],      // Supino inclinado com halteres
+    ['0602', 3, 12, 15, 50],      // Crucifixo invertido na máquina (ombro de trás)
+    ['0594', 3, 15, 20, 50],      // Panturrilha sentada
+    ['T', '2141', 1, 900, 0],     // Cardio: elíptico 15 min
+  ]],
+]
+
+const R1_ID = 'presley-r1'
+const R2_ID = 'presley-r2'
+
+const slot = row => {
+  if (row[0] === 'T') {
+    const [, id, sets, sec, rest] = row
+    const s = { id, sets, sec, weight: 0 }
+    if (rest) s.restSec = rest
+    return s
+  }
+  const [id, sets, min, max, rest] = row
   const s = { id, sets, reps: max, weight: 0, restSec: rest }
   if (min < max) s.repsMin = min
   return s
 }
 
-/** Writes the plan into a fresh state: the five routines, Monday to Friday. */
+const makeRoutines = plan => plan.map(([, name, emoji, list]) => ({ id: uid(), name, emoji, ex: list.map(slot) }))
+const daysOf = (plan, routines) => Object.fromEntries(plan.map(([day], i) => [String(day), [routines[i].id]]))
+const programme = (id, name, days) => ({ id, name, at: Date.now(), weeks: Array.from({ length: 16 }, () => ({})), days })
+
+/** Writes the plan into a fresh state: Rotina 1 on Monday to Friday, Rotina 2 ready as a programme. */
 export function seedPresleyPlan(s) {
-  s.routines = PLAN.map(([, name, emoji, list]) => ({ id: uid(), name, emoji, ex: list.map(slot) }))
-  s.week = {}
-  PLAN.forEach(([day], i) => { s.week[day] = [s.routines[i].id] })
+  const r1 = makeRoutines(PLAN)
+  s.routines = r1
+  s.week = daysOf(PLAN, r1)
+  ensurePresleyPlan2(s)
   return s
 }
 
+/**
+ * Adds Rotina 2 (its routines) and the two programmes to switch between them, once. Safe to run on
+ * every boot: a copy that already has Rotina 2 is left alone. Rotina 1's programme is built from
+ * the routines that still carry Rotina 1's names.
+ */
+export function ensurePresleyPlan2(s) {
+  if (s.programmes && s.programmes[R2_ID]) return false
+  const r2 = makeRoutines(PLAN2)
+  s.routines = [...(s.routines || []), ...r2]
+  const progs = { ...(s.programmes || {}) }
+  progs[R2_ID] = programme(R2_ID, 'Rotina 2 · Corpo inteiro 5x', daysOf(PLAN2, r2))
+  const byName = new Map((s.routines || []).map(r => [r.name, r.id]))
+  const r1days = {}
+  for (const [day, name] of PLAN) if (byName.has(name)) r1days[String(day)] = [byName.get(name)]
+  if (Object.keys(r1days).length) progs[R1_ID] = programme(R1_ID, 'Rotina 1 · Treino do Elvis', r1days)
+  s.programmes = progs
+  return true
+}
+
 export const PRESLEY_PLAN = PLAN
+export const PRESLEY_PLAN2 = PLAN2
