@@ -114,8 +114,65 @@ const PLAN2 = [
   ]],
 ]
 
+// Rotina 3: o programa do Júlio Balestrin (Intermediário 1 e 2) adaptado para 5 dias de ~1h10:
+// perna 2x (frente e posterior), peito e costas 2x (um dia pesado, um leve no fim da semana),
+// no máximo 7 exercícios e ~20 séries por dia. Descanso como no programa: 2 min nos grandes,
+// 1 min nos isolados. Cardio de 15 a 20 min no fim.
+const PLAN3 = [
+  [1, 'R3 Seg · Pernas A (quadríceps e glúteo)', 'legs', [
+    ['T', '2259', 1, 300, 0],     // Aquecimento na esteira 5 min
+    ['3281', 4, 10, 12, 120],     // Agachamento no smith
+    ['0739', 4, 10, 15, 120],     // Leg press, pés paralelos
+    ['0585', 3, 12, 15, 60],      // Cadeira extensora
+    ['1060', 4, 10, 12, 90],      // Elevação pélvica com barra
+    ['0605', 4, 15, 15, 60],      // Panturrilha em pé
+    ['0274', 3, 20, 20, 45],      // Abdominal crunch
+    ['T', '3666', 1, 900, 0],     // Cardio 15 min
+  ]],
+  [2, 'R3 Ter · Peito e Tríceps', 'barbell', [
+    ['0319', 3, 12, 15, 60],      // Crucifixo inclinado com halteres
+    ['0314', 4, 10, 12, 90],      // Supino inclinado com halteres
+    ['0748', 4, 10, 12, 90],      // Supino reto no smith
+    ['0188', 3, 15, 15, 60],      // Cross over
+    ['0200', 3, 12, 15, 60],      // Tríceps pulley corda
+    ['5873', 3, 12, 12, 60],      // Tríceps testa com barra W
+    ['T', '0463', 3, 60, 60],     // Prancha 1 min
+    ['T', '3666', 1, 1200, 0],    // Cardio 20 min
+  ]],
+  [3, 'R3 Qua · Costas e Lombar', 'pullup', [
+    ['0652', 4, 8, 10, 120],      // Barra fixa (ou puxada alta aberta, se não completar)
+    ['0027', 4, 10, 12, 90],      // Remada curvada pronada
+    ['7583', 3, 10, 12, 75],      // Puxador alto com triângulo
+    ['0292', 3, 12, 12, 60],      // Remada unilateral com halter
+    ['0032', 3, 8, 10, 120],      // Levantamento terra
+    ['5813', 3, 15, 20, 60],      // Hiperextensão lombar
+    ['T', '3666', 1, 1200, 0],    // Cardio 20 min
+  ]],
+  [4, 'R3 Qui · Pernas B (posterior e glúteo)', 'legs', [
+    ['T', '2259', 1, 300, 0],     // Aquecimento na esteira 5 min
+    ['1543', 4, 10, 12, 120],     // Stiff com barra
+    ['0586', 4, 12, 15, 60],      // Mesa flexora
+    ['0768', 3, 12, 12, 90],      // Avanço no smith (cada perna)
+    ['0599', 3, 15, 20, 60],      // Cadeira flexora
+    ['0594', 4, 15, 20, 45],      // Panturrilha sentado
+    ['1163', 3, 15, 15, 45],      // Abdominal inferior
+    ['T', '3666', 1, 900, 0],     // Cardio 15 min
+  ]],
+  [5, 'R3 Sex · Ombro, Bíceps e Peito/Costas leve', 'dumbbell', [
+    ['0334', 4, 12, 15, 60],      // Elevação lateral com halteres
+    ['0405', 4, 10, 12, 90],      // Desenvolvimento sentado com halteres
+    ['0602', 3, 12, 15, 60],      // Crucifixo inverso na máquina
+    ['0577', 3, 12, 12, 60],      // Supino na máquina (leve, 2 de reserva)
+    ['0861', 3, 12, 12, 60],      // Remada baixa com triângulo (leve, 2 de reserva)
+    ['0447', 3, 10, 12, 60],      // Rosca direta com barra W
+    ['0592', 3, 12, 12, 60],      // Rosca scott na máquina
+    ['T', '3666', 1, 1200, 0],    // Cardio 20 min
+  ]],
+]
+
 const R1_ID = 'presley-r1'
 const R2_ID = 'presley-r2'
+const R3_ID = 'presley-r3'
 
 const slot = row => {
   if (row[0] === 'T') {
@@ -140,6 +197,7 @@ export function seedPresleyPlan(s) {
   s.routines = r1
   s.week = daysOf(PLAN, r1)
   ensurePresleyPlan2(s)
+  ensurePresleyPlan3(s)
   return s
 }
 
@@ -162,5 +220,15 @@ export function ensurePresleyPlan2(s) {
   return true
 }
 
+/** Adds Rotina 3 (the adapted Balestrin programme) once, next to Rotina 1 and 2. */
+export function ensurePresleyPlan3(s) {
+  if (s.programmes && s.programmes[R3_ID]) return false
+  const r3 = makeRoutines(PLAN3)
+  s.routines = [...(s.routines || []), ...r3]
+  s.programmes = { ...(s.programmes || {}), [R3_ID]: programme(R3_ID, 'Rotina 3 · Balestrin adaptado', daysOf(PLAN3, r3)) }
+  return true
+}
+
 export const PRESLEY_PLAN = PLAN
+export const PRESLEY_PLAN3 = PLAN3
 export const PRESLEY_PLAN2 = PLAN2

@@ -199,9 +199,11 @@ export default function Plan() {
     <Segmented className="plan-views" tour="plan-views" value={view} onChange={setView}
       options={[{ value: 'schedule', label: t('Schedule') }, { value: 'routines', label: t('Routines') }]} />
     {/* Presley Gym Pro: trocar entre a Rotina 1 e a Rotina 2 com um toque. */}
-    {S.programmes?.['presley-r1'] && S.programmes?.['presley-r2'] && <Segmented className="plan-views" value={S.programme?.id === 'presley-r2' ? 'presley-r2' : 'presley-r1'}
+    {S.programmes?.['presley-r1'] && S.programmes?.['presley-r2'] && <Segmented className="plan-views"
+      value={['presley-r2', 'presley-r3'].includes(S.programme?.id) ? S.programme.id : 'presley-r1'}
       onChange={v => { if (v !== (S.programme?.id || 'presley-r1')) update(s => { startProgramme(s, v) }) }}
-      options={[{ value: 'presley-r1', label: 'Rotina 1' }, { value: 'presley-r2', label: 'Rotina 2' }]} />}
+      options={[['presley-r1', 'Rotina 1'], ['presley-r2', 'Rotina 2'], ['presley-r3', 'Rotina 3']]
+        .filter(([id]) => S.programmes?.[id]).map(([value, label]) => ({ value, label }))} />}
     {progChip && !String(S.programme?.id || '').startsWith('presley-') && <button type="button" className="prog-strip" onClick={() => nav('/plan/programmes')}>
       <Icon name="calendar" /><span className="grow">{S.programmes?.[S.programme?.id]?.name || t('Programme')}</span><span className="tag acc">{progChip}</span>
     </button>}

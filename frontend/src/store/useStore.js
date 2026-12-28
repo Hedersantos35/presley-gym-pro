@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { seedPresleyPlan, ensurePresleyPlan2 } from '../lib/presley-plan.js'
+import { seedPresleyPlan, ensurePresleyPlan2, ensurePresleyPlan3 } from '../lib/presley-plan.js'
 import { unlink as unlinkNutrition } from '../lib/sister-nutrition.js'
 import { api, setRemoteAuth } from '../lib/api.js'
 import { localTZ } from '../lib/format.ts'
@@ -2304,7 +2304,7 @@ export const useStore = create((set, get) => {
           get().update(st => { seedPresleyPlan(st); st.lang = 'pt-BR'; st.langAuto = false }, false)
         }
         // Presley Gym Pro: quem já usava o app ganha a Rotina 2 e os programas para trocar de rotina.
-        if (!get().user && (get().S.routines || []).length && !get().S.programmes?.['presley-r2']) get().update(st => { ensurePresleyPlan2(st) }, false)
+        if (!get().user && (get().S.routines || []).length && (!get().S.programmes?.['presley-r2'] || !get().S.programmes?.['presley-r3'])) get().update(st => { ensurePresleyPlan2(st); ensurePresleyPlan3(st) }, false)
         if (get().user) {
           // A phone that lost its pairing to a refused token under an earlier version: that boot
           // dropped the pairing file — address and token with it — but not the account, and every
@@ -2331,7 +2331,7 @@ export const useStore = create((set, get) => {
           if (!(get().S.routines || []).length) get().update(st => { seedPresleyPlan(st); st.lang = 'pt-BR'; st.langAuto = false }, false)
         }
         // Presley Gym Pro: quem já usava o app ganha a Rotina 2 e os programas para trocar de rotina.
-        if ((get().S.routines || []).length && !get().S.programmes?.['presley-r2']) get().update(st => { ensurePresleyPlan2(st) }, false)
+        if ((get().S.routines || []).length && (!get().S.programmes?.['presley-r2'] || !get().S.programmes?.['presley-r3'])) get().update(st => { ensurePresleyPlan2(st); ensurePresleyPlan3(st) }, false)
         get().setGuest(true)
         finishBoot()
         return
