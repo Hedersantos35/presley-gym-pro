@@ -122,6 +122,28 @@
   </svg>
 </div>
 <div id="root"></div>
+<!-- Presley Gym Pro: se o app não carregar, mostra o motivo na tela (para print). ES5 de propósito. -->
+<script>
+(function () {
+  var erros = [];
+  function guarda(m) { if (erros.length < 5) erros.push(String(m).slice(0, 300)) }
+  window.addEventListener('error', function (e) { guarda((e.message || 'erro') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '')) });
+  window.addEventListener('unhandledrejection', function (e) { guarda('promise: ' + (e.reason && (e.reason.message || e.reason))) });
+  setTimeout(function () {
+    var root = document.getElementById('root');
+    if (root && root.children.length) return;
+    var ua = navigator.userAgent, m = ua.match(/Chrome\/(\d+)/);
+    var d = document.createElement('div');
+    d.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:#111;color:#eee;font:15px/1.45 sans-serif;padding:24px;overflow:auto');
+    d.innerHTML = '<h2 style="margin:0 0 12px">O Presley Gym Pro não carregou</h2>' +
+      '<p>Tire um print desta tela e mande no chat.</p>' +
+      '<p><b>Versão do navegador do Android (WebView):</b> ' + (m ? m[1] : '?') + (m && +m[1] < 100 ? ' (antiga: atualize o "Android System WebView" e o Chrome na Play Store)' : '') + '</p>' +
+      '<p><b>Erros:</b><br>' + (erros.length ? erros.join('<br>').replace(/</g, '&lt;').replace(/&lt;br>/g, '<br>') : 'nenhum registrado') + '</p>' +
+      '<p style="opacity:.6;font-size:12px;word-break:break-all">' + ua.replace(/</g, '&lt;') + '</p>';
+    document.body.appendChild(d);
+  }, 12000);
+})();
+</script>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
